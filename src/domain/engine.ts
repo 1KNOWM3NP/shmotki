@@ -64,7 +64,9 @@ export function evaluate(combo: Item[], ctx: Context, holes: Slot[] = []): Outfi
   if (ctx.dislikedKeys.has(key)) return null;
 
   const formalityFit = Math.max(0, 1 - Math.abs(mean - (lo + hi) / 2) / 2);
-  const score = 0.5 * h.score + 0.2 * formalityFit + 0.3 * tasteScore(combo, ctx.prefs) - (ctx.recentKeys.has(key) ? 0.4 : 0);
+  // in the cold a layered top beats a single tee
+  const layered = ctx.needs.outerRequired && combo.filter((x) => x.slot === 'top').length > 1 ? 0.1 : 0;
+  const score = layered + 0.5 * h.score + 0.2 * formalityFit + 0.3 * tasteScore(combo, ctx.prefs) - (ctx.recentKeys.has(key) ? 0.4 : 0);
 
   let reason = h.reason;
   const outer = combo.find((x) => x.slot === 'outer');

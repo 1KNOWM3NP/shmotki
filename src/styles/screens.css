@@ -108,3 +108,17 @@
 .gap-title { margin: 0; font: 600 var(--t-md)/1.3 var(--font-display); }
 .gap-gain { margin: 0 0 var(--s2); color: var(--graphite); font-size: var(--t-sm); }
 .gap-links { display: flex; flex-wrap: wrap; gap: var(--s2); }
+
+/* an empty spot in the collage: the closet has nothing for this slot yet */
+.collage-hole {
+  position: absolute; display: grid; place-items: center;
+  border: 1.5px dashed color-mix(in srgb, var(--graphite) 55%, transparent); border-radius: 14px;
+  color: var(--graphite); font-size: 13px;
+}
+.fill { margin-top: var(--s3); }
+.fill-title { display: flex; align-items: center; gap: var(--s2); margin: 0 0 var(--s2); font-size: 14px; }
+.fill-title::first-letter { text-transform: uppercase; }
+.fill-shops { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.fill-shops .link { margin-left: auto; }
+.link { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.fill-title .gap-swatch { width: 14px; height: 14px; flex: none; }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { db } from '../../db/db';
 import { generateOutfits } from '../../domain/engine';
+import { suggestForHole } from '../../domain/gaps';
 import { applyFeedback, type Feedback } from '../../domain/taste';
 import type { Item, Occasion, Outfit, Settings, Slot } from '../../domain/types';
 import { formatTemp, type Weather } from '../../domain/weather';
@@ -13,14 +14,6 @@ const OCCASIONS: [Occasion, string][] = [
   ['daily', 'Каждый день'], ['work', 'Работа'], ['date', 'Свидание'], ['evening', 'Вечер'], ['sport', 'Спорт'],
 ];
 
-const MISSING: Record<Slot, string> = {
-  top: 'Добавь пару футболок, рубашек или свитеров, и я соберу первые образы.',
-  bottom: 'Не хватает низа: джинсов, брюк или юбки.',
-  onepiece: '',
-  shoes: 'Добавь обувь, и я соберу первые образы.',
-  outer: 'На улице холодно, а верхней одежды в шкафу нет. Добавь куртку или пальто.',
-  accessory: '',
-};
 
 function weatherLine(w: Weather | null, city: string) {
   if (!w) return city ? `${city}, погода не загрузилась` : 'Погода по сезону';
@@ -28,8 +21,9 @@ function weatherLine(w: Weather | null, city: string) {
   return `${formatTemp(w.temp)}, ${sky}`;
 }
 
-export function Today({ items, settings, weather, onSettings, onAdd }: {
-  items: Item[]; settings: Settings; weather: Weather | null; onSettings: () => void; onAdd: () => void;
+export function Today({ items, settings, weather, save, onSettings, onAdd }: {
+  items: Item[]; settings: Settings; weather: Weather | null; save: (s: Partial<Settings>) => Promise<void>;
+  onSettings: () => void; onAdd: () => void;
 }) {
   const [occasion, setOccasion] = useState<Occasion>('daily');
   const [prefs, savePrefs] = usePrefs();
@@ -37,11 +31,18 @@ export function Today({ items, settings, weather, onSettings, onAdd }: {
   const [disliked, pushDisliked] = useKeyList('disliked');
 
   // prefs are read once per shuffle so a like doesn't reorder the feed under your finger
-  const { outfits, missing } = useMemo(
-    () => generateOutfits(items, todayContext(occasion, weather, prefs, recent, disliked), 5),
+  const skipped = settings.skipped ?? [];
+  const { outfits, fills } = useMemo(() => {
+    const ctx = todayContext(occasion, weather, prefs, recent, disliked, skipped);
+    const r = generateOutfits(items, ctx, 5);
+    const fills = r.outfits.map((o) => o.holes.flatMap((h) => {
+      const s = suggestForHole(o.itemIds.map((id) => items.find((x) => x.id === id)!), h, ctx, settings.gender);
+      return s ? [s] : [];
+    }));
+    return { ...r, fills };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [items, occasion, weather, disliked],
-  );
+  }, [items, occasion, weather, disliked, skipped.join()]);
+  const skip = (slot: Slot) => save({ skipped: [...skipped, slot] });
 
   const feedback = async (o: Outfit, fb: Feedback) => {
     await savePrefs(applyFeedback(prefs, o, items, fb));
@@ -89,17 +90,18 @@ export function Today({ items, settings, weather, onSettings, onAdd }: {
         </div>
       ) : outfits.length === 0 ? (
         <div className="empty">
-          <p className="h-section">Пока не из чего собрать</p>
-          {(missing.length ? missing : []).map((s) => MISSING[s] && <p key={s} className="muted">{MISSING[s]}</p>)}
-          {!missing.length && <p className="muted">Для повода «{OCCASIONS.find((x) => x[0] === occasion)![1]}» вещи не складываются в образ. Попробуй другой повод или добавь вещей.</p>}
-          <button className="btn btn-tape" onClick={onAdd}>Добавить вещи</button>
+          <p className="h-section">Для этого повода не складывается</p>
+          <p className="muted">Вещи есть, но вместе они сюда не подходят. Выбери другой повод или посмотри, что докупить, во вкладке «Купить».</p>
         </div>
       ) : (
-        <div className="feed" aria-label="Образы на сегодня">
-          {outfits.map((o) => (
-            <OutfitCard key={o.key} outfit={o} items={items} onFeedback={(fb) => feedback(o, fb)} />
-          ))}
-        </div>
+        <>
+          <div className="feed" aria-label="Образы на сегодня">
+            {outfits.map((o, i) => (
+              <OutfitCard key={o.key} outfit={o} items={items} fill={fills[i]} maxPrice={settings.maxPrice} onSkip={skip}
+                onFeedback={(fb) => feedback(o, fb)} />
+            ))}
+          </div>
+        </>
       )}
     </main>
   );

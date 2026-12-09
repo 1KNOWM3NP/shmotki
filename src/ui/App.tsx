@@ -29,7 +29,7 @@ export function App() {
 
   return (
     <div className="app">
-      {tab === 'today' && <Today items={items} settings={settings} weather={weather}
+      {tab === 'today' && <Today items={items} settings={settings} weather={weather} save={save}
         onSettings={() => setOverlay({ kind: 'settings' })} onAdd={() => setOverlay({ kind: 'add' })} />}
       {tab === 'closet' && <Closet items={items} onAdd={() => setOverlay({ kind: 'add' })} onOpen={(id) => setOverlay({ kind: 'item', id })} />}
       {tab === 'shop' && <Shop items={items} settings={settings} save={save} />}

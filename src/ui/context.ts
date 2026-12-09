@@ -1,8 +1,8 @@
 import type { Context } from '../domain/engine';
-import type { Item, Occasion, Prefs } from '../domain/types';
+import type { Item, Occasion, Prefs , Slot } from '../domain/types';
 import { weatherNeeds, type Needs, type Weather } from '../domain/weather';
 
-export function todayContext(occasion: Occasion, weather: Weather | null, prefs: Prefs, recent: string[], disliked: string[]): Context {
+export function todayContext(occasion: Occasion, weather: Weather | null, prefs: Prefs, recent: string[], disliked: string[], skipped: Slot[] = []): Context {
   return {
     occasion,
     needs: weatherNeeds(weather, new Date().getMonth()),
@@ -10,6 +10,7 @@ export function todayContext(occasion: Occasion, weather: Weather | null, prefs:
     prefs,
     recentKeys: new Set(recent),
     dislikedKeys: new Set(disliked),
+    skipped,
   };
 }
 

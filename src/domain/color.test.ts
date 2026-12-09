@@ -18,6 +18,7 @@ describe('color names', () => {
 describe('neutrality', () => {
   test('denim blue is neutral', () => expect(isNeutral(rgbToLch([70, 100, 150]))).toBe(true));
   test('grey is neutral', () => expect(isNeutral(rgbToLch([128, 128, 128]))).toBe(true));
+  test('brown is neutral', () => expect(isNeutral(rgbToLch([100, 70, 45]))).toBe(true));
   test('red is not neutral', () => expect(isNeutral(rgbToLch([200, 30, 40]))).toBe(false));
 });
 

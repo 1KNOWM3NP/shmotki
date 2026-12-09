@@ -42,9 +42,10 @@ const inHue = (h: number, from: number, to: number) => h >= from && h < to;
 const isBeige = ([L, C, h]: Lch) => inHue(h, 50, 95) && C < 35 && L > 55;
 const isDenim = ([L, C, h]: Lch) => inHue(h, 230, 290) && C >= 15 && C <= 40 && L >= 20 && L <= 60;
 const isKhaki = ([L, C, h]: Lch) => inHue(h, 85, 115) && C < 30 && L > 25;
+const isBrown = ([L, C, h]: Lch) => inHue(h, 30, 85) && L < 50 && C < 45;
 
 export function isNeutral(lch: Lch): boolean {
-  return lch[1] < 12 || isBeige(lch) || isDenim(lch) || isKhaki(lch);
+  return lch[1] < 12 || isBeige(lch) || isDenim(lch) || isKhaki(lch) || isBrown(lch);
 }
 
 export function colorName(lch: Lch): string {
@@ -58,7 +59,7 @@ export function colorName(lch: Lch): string {
   if (isBeige(lch)) return L > 90 ? 'белый' : 'бежевый';
   if (isKhaki(lch)) return L < 45 ? 'оливковый' : 'хаки';
   if (isDenim(lch)) return L < 30 ? 'тёмно-синий' : 'деним';
-  if (inHue(h, 30, 85) && L < 50 && C < 45) return 'коричневый';
+  if (isBrown(lch)) return 'коричневый';
   if (h >= 345 || h < 50) {
     if (L > 72) return 'розовый';
     return L < 35 ? 'бордовый' : 'красный';

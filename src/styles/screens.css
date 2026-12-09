@@ -6,7 +6,7 @@
 .error { color: var(--danger); }
 .danger-text { color: var(--danger); }
 .btn-danger { background: var(--danger); border-color: var(--danger); color: var(--paper); }
-.btn-small { min-height: 36px; padding: 0 var(--s3); font-size: var(--t-sm); border-color: var(--line); background: var(--paper); text-decoration: none; }
+.btn-small { min-height: 36px; padding: 0 var(--s3); font-size: var(--t-sm); border-color: var(--line); background: var(--paper); color: var(--ink); text-decoration: none; }
 .chips.wrap { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
 
 /* onboarding */
@@ -52,7 +52,8 @@
   content: ''; position: absolute; left: -7px; top: 50%; width: 7px; height: 18px; margin-top: -9px;
   background: var(--tape); border-radius: 2px 0 0 2px;
 }
-.outfit-actions { display: grid; grid-template-columns: auto 1fr 1fr; gap: var(--s2); margin-top: var(--s3); }
+.outfit-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--s2); margin-top: var(--s3); }
+.outfit-actions .btn { padding: 0 var(--s2); white-space: nowrap; }
 .outfit-compact .care-label { font-size: 12px; }
 
 /* closet */
@@ -69,12 +70,14 @@
 
 /* add items */
 .drafts { list-style: none; margin: 0 0 var(--s5); padding: 0; display: grid; gap: var(--s4); }
-.draft { display: grid; grid-template-columns: 112px 1fr; gap: var(--s4); padding: var(--s3); background: var(--paper); border-radius: var(--r-sheet); }
+.draft { display: grid; grid-template-columns: 96px 1fr; gap: var(--s4); padding: var(--s3); background: var(--paper); border-radius: var(--r-sheet); }
 .draft-pic { background: var(--studio); border-radius: 14px; display: grid; place-items: center; padding: var(--s2); align-self: start; }
 .draft-pic .item-img { max-height: 140px; object-fit: contain; }
 .draft-pic .item-img.photo { padding: 0; box-shadow: none; border-radius: 8px; }
 .draft-body { position: relative; display: grid; gap: var(--s3); align-content: start; padding-right: 36px; }
 .draft-x { position: absolute; top: -8px; right: -8px; }
+.draft-fields { grid-column: 1 / -1; }
+.add-bar .btn { white-space: nowrap; }
 .fields { display: grid; gap: var(--s3); }
 .picker { display: grid; gap: var(--s2); }
 .picker select.input { min-height: 40px; font-size: var(--t-sm); }

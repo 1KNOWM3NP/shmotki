@@ -1,0 +1,24 @@
+:root {
+  --studio: #e8e9ec;      /* photo backdrop: items stand on it */
+  --studio-deep: #dcdee2;
+  --paper: #fbfbfa;       /* labels, sheets */
+  --ink: #1d2128;
+  --graphite: #646a73;
+  --line: #c9ccd2;
+  --tape: #f1c94a;        /* tailor's measuring tape */
+  --tape-ink: #3a2f05;
+  --danger: #b23a2e;
+
+  --font-display: 'Unbounded', system-ui, sans-serif;
+  --font-ui: 'Onest', system-ui, sans-serif;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --r-label: 2px;
+  --r-control: 10px;
+  --r-sheet: 22px;
+
+  --t-xs: 12px; --t-sm: 14px; --t-md: 16px; --t-lg: 20px; --t-xl: 28px; --t-xxl: 40px;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}

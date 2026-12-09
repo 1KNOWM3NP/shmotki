@@ -41,6 +41,8 @@ export interface Item {
 
 export interface Outfit {
   itemIds: string[];
+  /** slots the closet has nothing for: shown as empty spots with a buying suggestion */
+  holes: Slot[];
   score: number;
   reason: string;
   key: string;
@@ -59,6 +61,8 @@ export interface Settings {
   gender: Gender;
   maxPrice: number | null;
   lastExportAt: number | null;
+  /** slots the user said not to ask about */
+  skipped?: Slot[];
 }
 
 export const emptyPrefs = (): Prefs => ({ pair: {}, color: {}, item: {} });

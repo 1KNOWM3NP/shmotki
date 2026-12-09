@@ -3,10 +3,47 @@ import { enumerateOutfits, generateOutfits } from './engine';
 import { BLACK, GREEN, GREY, RED, WHITE, makeCtx, makeItem } from './testkit';
 
 describe('engine', () => {
-  test('no shoes: nothing to show and shoes reported missing', () => {
+  test('no shoes: outfits still come, with a shoes hole', () => {
     const r = generateOutfits([makeItem('tshirt', WHITE), makeItem('jeans', GREY)], makeCtx(20));
-    expect(r.outfits).toEqual([]);
+    expect(r.outfits.length).toBe(1);
+    expect(r.outfits[0].holes).toEqual(['shoes']);
     expect(r.missing).toContain('shoes');
+  });
+
+  test('only tops: each top becomes an outfit with bottom and shoes holes', () => {
+    const r = generateOutfits([makeItem('tshirt', WHITE), makeItem('tshirt', BLACK)], makeCtx(20));
+    expect(r.outfits.length).toBe(2);
+    expect(r.outfits[0].holes).toEqual(['bottom', 'shoes']);
+  });
+
+  test('only shoes: nothing to wear, no outfits', () => {
+    expect(generateOutfits([makeItem('sneakers', WHITE)], makeCtx(20)).outfits).toEqual([]);
+  });
+
+  test('full closet: no holes', () => {
+    const r = generateOutfits([makeItem('tshirt', WHITE), makeItem('jeans', GREY), makeItem('sneakers', WHITE)], makeCtx(20));
+    expect(r.outfits[0].holes).toEqual([]);
+  });
+
+  test('skipped slot is never a hole and never reported missing', () => {
+    const r = generateOutfits([makeItem('tshirt', WHITE), makeItem('jeans', GREY)], makeCtx(20, { skipped: ['shoes'] }));
+    expect(r.outfits[0].holes).toEqual([]);
+    expect(r.missing).not.toContain('shoes');
+  });
+
+  test('tee can go under a hoodie, and hoodie under a jacket', () => {
+    const tee = makeItem('tshirt', WHITE, { seasons: ['summer', 'demi', 'winter'] });
+    const hoodie = makeItem('hoodie', GREY);
+    const jacket = makeItem('light-jacket', BLACK, { seasons: ['demi', 'winter'] });
+    const items = [tee, hoodie, jacket, makeItem('jeans', GREY), makeItem('boots', BLACK)];
+    const all = enumerateOutfits(items, makeCtx(12));
+    expect(all.some((o) => [tee.id, hoodie.id, jacket.id].every((id) => o.itemIds.includes(id)))).toBe(true);
+  });
+
+  test('two hoodies are never worn together', () => {
+    const items = [makeItem('hoodie', GREY), makeItem('hoodie', BLACK), makeItem('jeans', GREY), makeItem('boots', BLACK)];
+    const all = enumerateOutfits(items, makeCtx(5));
+    expect(all.every((o) => o.itemIds.filter((id) => id.startsWith('hoodie')).length === 1)).toBe(true);
   });
 
   test('2 tops x 2 bottoms x 1 shoes, all neutral, warm: 4 outfits', () => {
@@ -53,9 +90,11 @@ describe('engine', () => {
     for (const v of count.values()) expect(v).toBeLessThanOrEqual(2);
   });
 
-  test('frost without outerwear reports outer missing', () => {
+  test('frost without outerwear: outfits come with an outer hole', () => {
     const items = [makeItem('sweater', GREY), makeItem('jeans', GREY), makeItem('boots', BLACK)];
-    expect(generateOutfits(items, makeCtx(-5)).missing).toContain('outer');
+    const r = generateOutfits(items, makeCtx(-5));
+    expect(r.missing).toContain('outer');
+    expect(r.outfits[0].holes).toEqual(['outer']);
   });
 
   test('frost with a coat puts the coat in and explains it', () => {

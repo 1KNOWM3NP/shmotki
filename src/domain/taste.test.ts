@@ -5,7 +5,7 @@ import { GREY, WHITE, makeItem } from './testkit';
 
 const a = makeItem('tshirt', WHITE, { id: 'a' });
 const b = makeItem('jeans', GREY, { id: 'b' });
-const outfit: Outfit = { itemIds: ['a', 'b'], score: 0, reason: '', key: 'a|b' };
+const outfit: Outfit = { itemIds: ['a', 'b'], score: 0, reason: '', key: 'a|b', holes: [] };
 
 test('like raises the pair weight by 1 without mutating input', () => {
   const p = emptyPrefs();

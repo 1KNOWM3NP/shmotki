@@ -11,7 +11,11 @@ export interface Context {
   recentKeys: Set<string>;
   dislikedKeys: Set<string>;
   anchorId?: string;
+  skipped?: Slot[];
 }
+
+/** warm layers that can go over a lighter top */
+const MID = new Set(['hoodie', 'sweater']);
 
 export const OCCASION_FORMALITY: Record<Occasion, [number, number]> = {
   daily: [1, 3], work: [3, 5], date: [2, 4], evening: [3, 5], sport: [1, 1],
@@ -44,7 +48,7 @@ export function tasteScore(items: Item[], prefs: Prefs): number {
   return 0.5 + 0.5 * Math.tanh(s / 3);
 }
 
-function evaluate(combo: Item[], ctx: Context): Outfit | null {
+export function evaluate(combo: Item[], ctx: Context, holes: Slot[] = []): Outfit | null {
   const f = combo.filter((x) => x.slot !== 'accessory').map((x) => x.formality);
   const min = Math.min(...f), max = Math.max(...f);
   if (max - min > 2) return null;
@@ -65,42 +69,64 @@ function evaluate(combo: Item[], ctx: Context): Outfit | null {
   let reason = h.reason;
   const outer = combo.find((x) => x.slot === 'outer');
   if (outer && ctx.weather) reason += ` Сверху ${categoryById(outer.categoryId).label.toLowerCase()}: на улице ${formatTemp(ctx.weather.temp)}.`;
-  return { itemIds: ids, score, reason, key };
+  return { itemIds: ids, score, reason, key, holes };
+}
+
+/** a top alone, or a light top under a hoodie or sweater */
+function topLayers(tops: Item[]): Item[][] {
+  const res = tops.map((t) => [t]);
+  for (const base of tops) {
+    if (MID.has(base.categoryId) || base.warmth > 2) continue;
+    for (const mid of tops) if (MID.has(mid.categoryId)) res.push([base, mid]);
+  }
+  return res;
+}
+
+function present(items: Item[], ctx: Context) {
+  const s = bySlot(items.filter((it) => fitsWeather(it, ctx.needs)));
+  const skip = new Set(ctx.skipped ?? []);
+  const wearsTop = s.top.length > 0 || s.onepiece.length > 0;
+  const holes: Slot[] = [];
+  if (!wearsTop && !skip.has('top')) holes.push('top');
+  if (!s.onepiece.length && !s.bottom.length && !skip.has('bottom')) holes.push('bottom');
+  if (!s.shoes.length && !skip.has('shoes')) holes.push('shoes');
+  if (ctx.needs.outerRequired && !s.outer.length && !skip.has('outer')) holes.push('outer');
+  return { s, holes };
 }
 
 export function enumerateOutfits(items: Item[], ctx: Context, cap = 20000): Outfit[] {
-  const s = bySlot(items.filter((it) => fitsWeather(it, ctx.needs)));
+  const { s, holes } = present(items, ctx);
   const bases: Item[][] = [];
-  for (const t of s.top) for (const b of s.bottom) bases.push([t, b]);
+  const tops = topLayers(s.top);
+  // a missing slot doesn't block the others: the outfit just gets an empty spot
+  if (tops.length && s.bottom.length) for (const t of tops) for (const b of s.bottom) bases.push([...t, b]);
+  else if (tops.length) bases.push(...tops);
+  else if (s.bottom.length && !s.onepiece.length) bases.push(...s.bottom.map((b) => [b]));
   for (const d of s.onepiece) bases.push([d]);
 
-  const outerOpts: (Item | null)[] = ctx.needs.outerRequired
+  const shoeOpts: (Item | null)[] = s.shoes.length ? s.shoes : [null];
+  const outerOpts: (Item | null)[] = ctx.needs.outerRequired && s.outer.length
     ? s.outer
     : ctx.needs.outerMinWarmth !== null ? [null, ...s.outer] : [null];
   const accOpts: (Item | null)[] = [null, ...s.accessory];
 
   const out: Outfit[] = [];
   for (const base of bases)
-    for (const shoes of s.shoes)
+    for (const shoes of shoeOpts)
       for (const outer of outerOpts)
         for (const acc of accOpts) {
           if (out.length >= cap) return out;
-          const combo = [...(outer ? [outer] : []), ...base, shoes, ...(acc ? [acc] : [])];
+          const combo = [...(outer ? [outer] : []), ...base, ...(shoes ? [shoes] : []), ...(acc ? [acc] : [])];
           if (ctx.anchorId && !combo.some((x) => x.id === ctx.anchorId)) continue;
-          const o = evaluate(combo, ctx);
+          const own = holes.filter((h) => !(h === 'bottom' && base.some((x) => x.slot === 'onepiece')));
+          const o = evaluate(combo, ctx, own);
           if (o) out.push(o);
         }
   return out;
 }
 
-function missingSlots(items: Item[], ctx: Context): Slot[] {
-  const s = bySlot(items.filter((it) => fitsWeather(it, ctx.needs)));
-  const miss: Slot[] = [];
-  if (!s.onepiece.length && !s.top.length) miss.push('top');
-  if (!s.onepiece.length && !s.bottom.length) miss.push('bottom');
-  if (!s.shoes.length) miss.push('shoes');
-  if (ctx.needs.outerRequired && !s.outer.length) miss.push('outer');
-  return miss;
+export function missingSlots(items: Item[], ctx: Context): Slot[] {
+  return present(items, ctx).holes;
 }
 
 export function generateOutfits(items: Item[], ctx: Context, n = 5): { outfits: Outfit[]; missing: Slot[] } {

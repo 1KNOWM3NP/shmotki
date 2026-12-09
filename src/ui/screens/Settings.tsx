@@ -6,6 +6,8 @@ import { BackIcon } from '../components/icons';
 
 const GENDERS: [Gender, string][] = [['women', 'Женское'], ['men', 'Мужское'], ['all', 'Всё']];
 
+const SLOT_LABEL: Record<string, string> = { top: 'Верх', bottom: 'Низ', shoes: 'Обувь', outer: 'Куртки', onepiece: 'Платья', accessory: 'Аксессуары' };
+
 export function SettingsScreen({ settings, save, onClose }: { settings: S; save: (s: Partial<S>) => Promise<void>; onClose: () => void }) {
   const [city, setCity] = useState(settings.city);
   const [msg, setMsg] = useState('');
@@ -82,6 +84,27 @@ export function SettingsScreen({ settings, save, onClose }: { settings: S; save:
           </div>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) doImport(f); }} />
+        </div>
+        {!!settings.skipped?.length && (
+          <div className="field">
+            <label>Не предлагаю докупить</label>
+            <div className="chips">
+              {settings.skipped.map((s) => (
+                <button key={s} className="chip" aria-pressed onClick={() => save({ skipped: settings.skipped!.filter((x) => x !== s) })}>
+                  {SLOT_LABEL[s]} ×
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <div className="field">
+          <label htmlFor="s-hf">Ключ Hugging Face</label>
+          <p className="small muted no-margin">
+            Нужен для бесплатных студийных фото прямо в приложении, около трёх в день. Ключ бесплатный: зарегистрируйся
+            на huggingface.co, открой Settings → Access Tokens и создай ключ с правом Read.
+          </p>
+          <input id="s-hf" className="input" placeholder="hf_…" autoComplete="off" defaultValue={settings.hfToken ?? ''}
+            onBlur={(e) => save({ hfToken: e.target.value.trim() || undefined })} />
         </div>
         {msg && <p className="small" role="status">{msg}</p>}
       </div>

@@ -63,6 +63,8 @@ export interface Settings {
   lastExportAt: number | null;
   /** slots the user said not to ask about */
   skipped?: Slot[];
+  /** free Hugging Face token: turns on in-app studio photos */
+  hfToken?: string;
 }
 
 export const emptyPrefs = (): Prefs => ({ pair: {}, color: {}, item: {} });

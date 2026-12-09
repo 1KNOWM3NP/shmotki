@@ -42,7 +42,7 @@ export function App() {
 
       {overlay?.kind === 'add' && <AddItems gender={settings.gender} onClose={close} />}
       {overlay?.kind === 'settings' && <SettingsScreen settings={settings} save={save} onClose={close} />}
-      {openItem && <ItemDetail item={openItem} items={items} gender={settings.gender} onClose={close} />}
+      {openItem && <ItemDetail item={openItem} items={items} gender={settings.gender} hfToken={settings.hfToken} onClose={close} />}
     </div>
   );
 }

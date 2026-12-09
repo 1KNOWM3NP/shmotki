@@ -7,11 +7,12 @@ import { BackIcon } from '../components/icons';
 import { ItemFields, Swatches } from '../components/ItemFields';
 import { ItemImage } from '../components/ItemImage';
 import { OutfitCard } from '../components/OutfitCard';
+import { StudioPhoto } from '../components/StudioPhoto';
 import { anyWeatherContext } from '../context';
 import { useKeyList, usePrefs } from '../hooks';
 import { plural, type Draft } from '../itemFactory';
 
-export function ItemDetail({ item, items, gender, onClose }: { item: Item; items: Item[]; gender: Gender; onClose: () => void }) {
+export function ItemDetail({ item, items, gender, hfToken, onClose }: { item: Item; items: Item[]; gender: Gender; hfToken?: string; onClose: () => void }) {
   const [prefs] = usePrefs();
   const [disliked] = useKeyList('disliked');
   const [editing, setEditing] = useState(false);
@@ -55,6 +56,8 @@ export function ItemDetail({ item, items, gender, onClose }: { item: Item; items
             <p className="muted">Пока не с чем: в шкафу не хватает вещей, которые к ней подходят. Загляни во вкладку «Купить», там подскажу.</p>
           )}
         </section>
+
+        <StudioPhoto item={item} hfToken={hfToken} />
 
         <section className="detail-section">
           {editing ? (

@@ -14,6 +14,13 @@ export function draftFrom(a: Analysis, allowed: Set<string>): Draft {
   return { categoryId: cat.id, formality: cat.formality, seasons: cat.seasons };
 }
 
+/** A new category brings its own formality and seasons. */
+export function withCategory(d: Draft, categoryId: string): Draft {
+  if (d.categoryId === categoryId) return d;
+  const cat = categoryById(categoryId);
+  return { categoryId, formality: cat.formality, seasons: cat.seasons };
+}
+
 export function itemFrom(a: Analysis, d: Draft, id: string = crypto.randomUUID()): Item {
   const cat = categoryById(d.categoryId);
   return {

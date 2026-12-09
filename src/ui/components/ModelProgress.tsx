@@ -7,7 +7,7 @@ export function ModelProgress({ active }: { active: boolean }) {
   if (!active || pct === undefined || pct >= 100) return null;
   return (
     <div className="banner" role="status">
-      <span>Скачиваю нейросети для распознавания. Это один раз, дальше будет работать без интернета.</span>
+      <span>Скачиваю нейросети для распознавания, это нужно один раз.</span>
       <span className="pct">{pct}%</span>
     </div>
   );

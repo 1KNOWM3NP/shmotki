@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { db } from '../../db/db';
 import { categoriesFor } from '../../domain/catalog';
 import type { Gender } from '../../domain/types';
@@ -9,7 +9,7 @@ import { blobUrl } from '../components/ItemImage';
 import { ModelProgress } from '../components/ModelProgress';
 import { draftFrom, itemFrom, type Draft } from '../itemFactory';
 
-interface Entry { key: string; file: File; status: 'wait' | 'work' | 'ready' | 'error'; stage?: string; analysis?: Analysis; draft?: Draft; error?: string }
+interface Entry { key: string; itemId: string; file: File; status: 'wait' | 'work' | 'ready' | 'error'; stage?: string; analysis?: Analysis; draft?: Draft; error?: string }
 
 const STAGE: Record<string, string> = { 'loading-models': 'Готовлю нейросети…', cutout: 'Убираю фон…', classify: 'Определяю, что это…' };
 
@@ -40,19 +40,33 @@ export function AddItems({ gender, onClose }: { gender: Gender; onClose: () => v
 
   const add = (files: FileList | null) => {
     if (!files?.length) return;
-    const fresh = [...files].map((file) => ({ key: crypto.randomUUID(), file, status: 'wait' as const }));
+    const fresh = [...files].map((file) => ({ key: crypto.randomUUID(), itemId: crypto.randomUUID(), file, status: 'wait' as const }));
     setEntries((es) => [...es, ...fresh]);
     queue.current.push(...fresh);
     pump();
   };
 
+  const [saving, setSaving] = useState(false);
   const ready = entries.filter((e) => e.status === 'ready');
   const saveAll = async () => {
-    await db.items.bulkPut(ready.map((e, i) => ({ ...itemFrom(e.analysis!, e.draft!), createdAt: Date.now() + i })));
-    const left = entries.filter((e) => e.status !== 'ready');
-    setEntries(left);
-    if (!left.length) onClose();
+    if (saving) return;
+    setSaving(true);
+    const batch = ready;
+    // ids are fixed per entry, so a repeated save overwrites instead of duplicating
+    await db.items.bulkPut(batch.map((e, i) => ({ ...itemFrom(e.analysis!, e.draft!, e.itemId), createdAt: Date.now() + i })));
+    const saved = new Set(batch.map((e) => e.key));
+    setEntries((es) => {
+      const left = es.filter((e) => !saved.has(e.key));
+      if (!left.length) setTimeout(onClose);
+      return left;
+    });
+    setSaving(false);
   };
+  const close = () => {
+    if (ready.length && !confirm(`Не сохранено: ${ready.length}. Закрыть без сохранения?`)) return;
+    onClose();
+  };
+  useEffect(() => () => { queue.current = []; }, []);
   const remove = (key: string) => {
     queue.current = queue.current.filter((e) => e.key !== key);
     setEntries((es) => es.filter((e) => e.key !== key));
@@ -61,7 +75,7 @@ export function AddItems({ gender, onClose }: { gender: Gender; onClose: () => v
   return (
     <div className="overlay" role="dialog" aria-label="Добавить вещи">
       <div className="overlay-head">
-        <button className="icon-btn" onClick={onClose} aria-label="Назад"><BackIcon /></button>
+        <button className="icon-btn" onClick={close} aria-label="Назад"><BackIcon /></button>
         <h1 className="h-section">Новые вещи</h1>
       </div>
       <div className="screen add">
@@ -105,7 +119,7 @@ export function AddItems({ gender, onClose }: { gender: Gender; onClose: () => v
         <div className="add-bar">
           <button className="btn grow" onClick={() => input.current?.click()}>{entries.length ? 'Ещё фото' : 'Выбрать фото'}</button>
           {ready.length > 0 && (
-            <button className="btn btn-tape grow" onClick={saveAll}>
+            <button className="btn btn-tape grow" onClick={saveAll} disabled={saving}>
               Сохранить ({ready.length})
             </button>
           )}

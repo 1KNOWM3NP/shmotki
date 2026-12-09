@@ -44,7 +44,7 @@ function Check({ items, settings }: { items: Item[]; settings: Settings }) {
     setBusy(true); setErr(''); setCand(null); setSaved(false);
     try {
       const a = await analyzeImage(f);
-      setCand({ a, item: itemFrom(a, draftFrom(a, allowed), 'candidate') });
+      setCand({ a, item: itemFrom(a, draftFrom(a, allowed), crypto.randomUUID()) });
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
     } finally { setBusy(false); }
@@ -58,8 +58,8 @@ function Check({ items, settings }: { items: Item[]; settings: Settings }) {
 
   const keep = async () => {
     if (!cand) return;
-    await db.items.put({ ...cand.item, id: crypto.randomUUID(), createdAt: Date.now() });
     setSaved(true);
+    await db.items.put({ ...cand.item, createdAt: Date.now() });
   };
 
   return (

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { exportAll, importAll } from '../../db/backup';
+import { exportAll, importAll, peekBackup } from '../../db/backup';
 import type { Gender, Settings as S } from '../../domain/types';
 import { geocode } from '../../domain/weather';
 import { BackIcon } from '../components/icons';
@@ -22,13 +22,19 @@ export function SettingsScreen({ settings, save, onClose }: { settings: S; save:
     const blob = await exportAll();
     const name = `shmotki-${new Date().toISOString().slice(0, 10)}.json`;
     const file = new File([blob], name, { type: 'application/json' });
+    let shared = false;
     if (navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); } catch { return; }
-    } else {
+      try { await navigator.share({ files: [file] }); shared = true; } catch (e) {
+        if (e instanceof DOMException && e.name === 'AbortError') return;
+      }
+    }
+    if (!shared) {
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = name;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
     }
     await save({ lastExportAt: Date.now() });
     setMsg('Копия шкафа сохранена.');
@@ -36,6 +42,8 @@ export function SettingsScreen({ settings, save, onClose }: { settings: S; save:
 
   const doImport = async (f: File) => {
     try {
+      const count = await peekBackup(f);
+      if (!confirm(`Заменить текущий шкаф копией из файла (${count} шт.)? Сейчас в шкафу всё будет заменено.`)) return;
       const n = await importAll(f);
       setMsg(`Шкаф восстановлен: ${n} вещ${n % 10 === 1 && n % 100 !== 11 ? 'ь' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'и' : 'ей'}.`);
     } catch (e) {
@@ -73,7 +81,7 @@ export function SettingsScreen({ settings, save, onClose }: { settings: S; save:
             <button className="btn grow" onClick={() => fileRef.current?.click()}>Восстановить</button>
           </div>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden
-            onChange={(e) => e.target.files?.[0] && doImport(e.target.files[0])} />
+            onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) doImport(f); }} />
         </div>
         {msg && <p className="small" role="status">{msg}</p>}
       </div>

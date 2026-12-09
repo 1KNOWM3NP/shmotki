@@ -98,7 +98,10 @@ async function analyze(id: number, file: Blob): Promise<Analysis> {
   const tmp = new OffscreenCanvas(box.w, box.h);
   tmp.getContext('2d')!.putImageData(cropped, 0, 0);
   octx.drawImage(tmp, 0, 0, size.w, size.h);
-  const cutout = await outCanvas.convertToBlob({ type: 'image/webp', quality: 0.86 });
+  // Safari can't encode WebP and silently falls back to PNG; photos without a cutout go as JPEG
+  const cutout = cutoutOk
+    ? await outCanvas.convertToBlob({ type: 'image/webp', quality: 0.86 })
+    : await outCanvas.convertToBlob({ type: 'image/jpeg', quality: 0.85 });
 
   post({ type: 'progress', id, stage: 'classify' });
   // CLIP sees the item on white, like a catalog photo

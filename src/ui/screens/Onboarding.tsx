@@ -9,6 +9,14 @@ export function Onboarding({ onDone }: { onDone: (s: Partial<Settings>) => Promi
   const [found, setFound] = useState<{ lat: number; lon: number; name: string } | null>(null);
   const [state, setState] = useState<'idle' | 'search' | 'missing'>('idle');
   const [gender, setGender] = useState<Gender>('all');
+  const [busy, setBusy] = useState(false);
+
+  const start = async () => {
+    setBusy(true);
+    const g = found ?? (city.trim() ? await geocode(city.trim()) : null);
+    navigator.storage?.persist?.().catch(() => {});
+    await onDone({ city: g?.name ?? '', lat: g?.lat ?? null, lon: g?.lon ?? null, gender });
+  };
 
   const search = async () => {
     if (!city.trim()) return;
@@ -46,8 +54,7 @@ export function Onboarding({ onDone }: { onDone: (s: Partial<Settings>) => Promi
         </div>
       </div>
 
-      <button className="btn btn-primary btn-block onboarding-go"
-        onClick={() => onDone({ city: found?.name ?? '', lat: found?.lat ?? null, lon: found?.lon ?? null, gender })}>
+      <button className="btn btn-primary btn-block onboarding-go" disabled={busy} onClick={start}>
         Начать
       </button>
     </main>

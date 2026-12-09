@@ -1,5 +1,5 @@
 import type { Gender, Season, Swatch } from '../../domain/types';
-import { FORMALITY_LABELS, SEASON_LABELS, type Draft } from '../itemFactory';
+import { FORMALITY_LABELS, SEASON_LABELS, withCategory, type Draft } from '../itemFactory';
 import { CategoryPicker } from './CategoryPicker';
 
 export function Swatches({ colors }: { colors: Swatch[] }) {
@@ -24,7 +24,7 @@ export function ItemFields({ draft, guesses, gender, onChange }: {
   return (
     <div className="fields">
       <CategoryPicker value={draft.categoryId} guesses={guesses} gender={gender}
-        onChange={(id) => onChange({ ...draft, categoryId: id })} />
+        onChange={(id) => onChange(withCategory(draft, id))} />
       <div className="field">
         <label>Насколько нарядно: {FORMALITY_LABELS[draft.formality - 1].toLowerCase()}</label>
         <input type="range" min={1} max={5} step={1} value={draft.formality} className="range"

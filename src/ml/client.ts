@@ -13,6 +13,14 @@ let lastModelPct: number | undefined;
 function getWorker(): Worker {
   if (worker) return worker;
   worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  const die = () => {
+    pending.forEach((p) => p.reject(new Error('Телефону не хватило памяти. Попробуй ещё раз.')));
+    pending.clear();
+    worker?.terminate();
+    worker = null;
+  };
+  worker.onerror = die;
+  worker.onmessageerror = die;
   worker.onmessage = (e: MessageEvent<FromWorker>) => {
     const m = e.data;
     if (m.type === 'progress') {

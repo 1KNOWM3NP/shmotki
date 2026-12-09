@@ -28,9 +28,6 @@
 .feed::-webkit-scrollbar { display: none; }
 .feed > .outfit { flex: 0 0 calc(100% - 28px); scroll-snap-align: center; }
 
-.outfit { animation: rise .45s var(--ease-out) both; }
-.feed > .outfit:nth-child(2) { animation-delay: 60ms; }
-@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 
 .outfit-stage { position: relative; background: var(--studio-deep); border-radius: var(--r-sheet); padding: var(--s4) var(--s4) 0; }
 .collage { position: relative; aspect-ratio: 4 / 5; }

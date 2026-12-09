@@ -53,7 +53,9 @@ export function Today({ items, settings, weather, onSettings, onAdd }: {
     }
   };
 
-  const needBackup = items.length >= 5 && (!settings.lastExportAt || Date.now() - settings.lastExportAt > 14 * 864e5);
+  const oldest = items.reduce((m, i) => Math.min(m, i.createdAt), Date.now());
+  const needBackup = items.length >= 5 && Date.now() - oldest > 3 * 864e5
+    && (!settings.lastExportAt || Date.now() - settings.lastExportAt > 14 * 864e5);
   const date = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (

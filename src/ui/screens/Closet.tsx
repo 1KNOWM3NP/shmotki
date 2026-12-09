@@ -17,8 +17,11 @@ export function Closet({ items, onAdd, onOpen }: { items: Item[]; onAdd: () => v
   return (
     <main className="screen closet">
       <header className="closet-head">
-        <h1 className="h-display">Шкаф</h1>
-        <p className="muted">{items.length} {plural(items.length, 'вещь', 'вещи', 'вещей')}</p>
+        <div>
+          <h1 className="h-display">Шкаф</h1>
+          <p className="muted small no-margin">{items.length} {plural(items.length, 'вещь', 'вещи', 'вещей')}</p>
+        </div>
+        {items.length > 0 && <button className="btn btn-tape" onClick={onAdd}><PlusIcon /> Добавить</button>}
       </header>
 
       {items.length > 0 && (
@@ -48,9 +51,6 @@ export function Closet({ items, onAdd, onOpen }: { items: Item[]; onAdd: () => v
         </ul>
       )}
 
-      {items.length > 0 && (
-        <button className="fab btn btn-tape" onClick={onAdd}><PlusIcon /> Добавить</button>
-      )}
     </main>
   );
 }

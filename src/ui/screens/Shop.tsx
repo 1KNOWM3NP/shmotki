@@ -17,15 +17,12 @@ import { draftFrom, itemFrom, plural } from '../itemFactory';
 const PRICES: [number | null, string][] = [[2000, 'до 2 000 ₽'], [5000, 'до 5 000 ₽'], [10000, 'до 10 000 ₽'], [null, 'Любая цена']];
 
 export function Shop({ items, settings, save }: { items: Item[]; settings: Settings; save: (s: Partial<Settings>) => Promise<void> }) {
-  const [mode, setMode] = useState<'check' | 'gaps'>('check');
   return (
     <main className="screen shop">
       <h1 className="h-display">Купить</h1>
-      <div className="segmented shop-mode">
-        <button aria-pressed={mode === 'check'} onClick={() => setMode('check')}>Проверить вещь</button>
-        <button aria-pressed={mode === 'gaps'} onClick={() => setMode('gaps')}>Чего не хватает</button>
-      </div>
-      {mode === 'check' ? <Check items={items} settings={settings} /> : <Gaps items={items} settings={settings} save={save} />}
+      <Check items={items} settings={settings} />
+      <h2 className="h-section shop-gaps-head">Чего не хватает</h2>
+      <Gaps items={items} settings={settings} save={save} />
     </main>
   );
 }
@@ -66,9 +63,7 @@ function Check({ items, settings }: { items: Item[]; settings: Settings }) {
     <section className="check">
       <ModelProgress active={busy} />
       {!cand && !busy && (
-        <div className="empty">
-          <p className="muted">Сфоткай вещь в магазине или сделай скриншот с сайта. Скажу, сколько образов она даст с твоим шкафом и нет ли у тебя уже похожей.</p>
-        </div>
+        <p className="muted no-margin">Присматриваешь вещь? Сфоткай её в магазине или сделай скриншот с сайта: скажу, с чем из шкафа она сочетается и нет ли уже похожей.</p>
       )}
       {busy && <p className="muted">Смотрю на вещь…</p>}
       {err && <p className="error small">Не получилось разобрать фото: {err}</p>}
@@ -100,8 +95,8 @@ function Check({ items, settings }: { items: Item[]; settings: Settings }) {
       )}
 
       <input ref={input} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) run(f); }} />
-      <button className="btn btn-block" disabled={busy} onClick={() => input.current?.click()}>
-        {cand ? 'Проверить другую' : 'Сфоткать вещь'}
+      <button className="btn btn-primary btn-block" disabled={busy} onClick={() => input.current?.click()}>
+        {cand ? 'Проверить другую' : 'Проверить вещь'}
       </button>
     </section>
   );

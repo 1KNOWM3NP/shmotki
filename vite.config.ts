@@ -15,8 +15,8 @@ export default defineConfig({
         short_name: 'Шмотки',
         lang: 'ru',
         display: 'standalone',
-        background_color: '#F3EFE8',
-        theme_color: '#F3EFE8',
+        background_color: '#e8e9ec',
+        theme_color: '#e8e9ec',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

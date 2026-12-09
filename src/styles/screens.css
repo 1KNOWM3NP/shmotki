@@ -49,8 +49,9 @@
   content: ''; position: absolute; left: -7px; top: 50%; width: 7px; height: 18px; margin-top: -9px;
   background: var(--tape); border-radius: 2px 0 0 2px;
 }
-.outfit-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--s2); margin-top: var(--s3); }
-.outfit-actions .btn { padding: 0 var(--s2); white-space: nowrap; }
+.outfit-actions { display: grid; grid-template-columns: auto auto 1fr; gap: var(--s2); margin-top: var(--s3); }
+.outfit-actions .btn { padding: 0 var(--s4); white-space: nowrap; }
+.outfit-actions .btn:not(.btn-tape) { border-color: var(--line); }
 .outfit-compact .care-label { font-size: 12px; }
 
 /* closet */
@@ -63,7 +64,6 @@
 .tile:active { background: var(--studio-deep); }
 .tile .item-img { width: 100%; max-height: 260px; object-fit: contain; }
 .tile-label { font-size: var(--t-sm); color: var(--graphite); }
-.fab { position: fixed; right: var(--s4); bottom: calc(76px + var(--safe-b)); z-index: 15; border-radius: 28px; box-shadow: 0 8px 20px -6px rgba(29, 33, 40, .35); }
 
 /* add items */
 .drafts { list-style: none; margin: 0 0 var(--s5); padding: 0; display: grid; gap: var(--s4); }
@@ -102,12 +102,12 @@
 .dupes { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s3); }
 .dupes li { width: 96px; padding: var(--s2); background: var(--paper); border-radius: var(--r-control); }
 .gap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
-.gap { display: grid; grid-template-columns: 40px 1fr; gap: var(--s4); padding: var(--s4); background: var(--paper); border-radius: var(--r-sheet); }
-.gap-swatch { width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(29, 33, 40, .15); }
+.gap { display: grid; grid-template-columns: 28px 1fr; gap: var(--s3); padding: var(--s4); background: var(--paper); border-radius: var(--r-sheet); }
+.gap-swatch { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(29, 33, 40, .15); }
 .gap-body { display: grid; gap: var(--s1); }
 .gap-title { margin: 0; font: 600 var(--t-md)/1.3 var(--font-display); }
 .gap-gain { margin: 0 0 var(--s2); color: var(--graphite); font-size: var(--t-sm); }
-.gap-links { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.gap-links { display: flex; flex-wrap: wrap; gap: var(--s1); }
 
 /* an empty spot in the collage: the closet has nothing for this slot yet */
 .collage-hole {
@@ -122,3 +122,6 @@
 .fill-shops .link { margin-left: auto; }
 .link { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .fill-title .gap-swatch { width: 14px; height: 14px; flex: none; }
+.shop-gaps-head { margin-top: var(--s7); margin-bottom: var(--s3); }
+.closet-head { align-items: center; }
+.today-head .h-display { font-size: 44px; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }

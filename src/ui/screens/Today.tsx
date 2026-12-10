@@ -89,14 +89,19 @@ export function Today({ items, settings, weather, save, onSettings, onAdd, onSho
         </div>
       )}
 
-      <div className="chips" role="group" aria-label="Повод">
-        {OCCASIONS.map(([o, l]) => (
-          <button key={o} className="chip" aria-pressed={occasion === o} onClick={() => setOccasion(o)}>{l}</button>
-        ))}
-      </div>
+      {items.length > 0 && (
+        <div className="chips" role="group" aria-label="Повод">
+          {OCCASIONS.map(([o, l]) => (
+            <button key={o} className="chip" aria-pressed={occasion === o} onClick={() => setOccasion(o)}>{l}</button>
+          ))}
+        </div>
+      )}
 
       {items.length === 0 ? (
         <div className="empty">
+          <button className="empty-peek" disabled={demoBusy} onClick={showDemo} aria-label="Посмотреть на примере">
+            {['w_knit', 'w_trench', 'w_skirt', 'w_boots'].map((f) => <img key={f} src={`${import.meta.env.BASE_URL}demo/${f}.webp`} alt="" />)}
+          </button>
           <p className="h-section">Шкаф пока пустой</p>
           <p className="muted">Начни с одной вещи. Образ соберу сразу, а чего не хватает, подскажу и найду в магазинах.</p>
           <button className="btn btn-primary" onClick={onAdd}>Добавить первую вещь</button>

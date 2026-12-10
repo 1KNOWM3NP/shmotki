@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { type Suggestion } from '../../domain/gaps';
 import { fieldColor } from '../../domain/field';
 import { shopLinks } from '../../domain/shop';
-import { categoryById } from '../../domain/catalog';
+import { categoryById, shortLabel } from '../../domain/catalog';
 import type { Item, Outfit, Slot } from '../../domain/types';
 import type { Feedback } from '../../domain/taste';
 import { OutfitCollage } from './OutfitCollage';
@@ -26,7 +26,7 @@ export function OutfitCard({ outfit, items, onFeedback, compact = false, fill = 
       </div>
       {!compact && (
         <div className="outfit-body">
-          <p className="outfit-names">{its.map((i) => categoryById(i.categoryId).label.toLowerCase()).join(', ')}</p>
+          <p className="outfit-names">{its.map((i) => shortLabel(i.categoryId)).join(', ')}</p>
           {onFeedback && (
             <div className="outfit-actions">
               <button className="btn" onClick={() => act('dislike')} disabled={state !== 'none'}>Не моё</button>

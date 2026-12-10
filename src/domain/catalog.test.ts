@@ -28,3 +28,9 @@ describe('catalog', () => {
     expect(categoryById('jeans').slot).toBe('bottom');
   });
 });
+
+import { shortLabel } from './catalog';
+test('shortLabel gives one noun for combined categories', () => {
+  expect(shortLabel('sneakers')).toBe('кеды');
+  expect(shortLabel('jeans')).toBe('джинсы');
+});

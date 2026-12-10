@@ -51,3 +51,7 @@ export function categoriesFor(g: Gender): CategoryDef[] {
   if (g === 'all') return CATEGORIES;
   return CATEGORIES.filter((x) => x.gender === 'all' || x.gender === g);
 }
+
+const SHORT: Record<string, string> = { sneakers: 'кеды', loafers: 'лоферы', heels: 'туфли' };
+/** one noun for a list of what's in the outfit: «кеды», not «кеды и кроссовки» */
+export const shortLabel = (id: string) => SHORT[id] ?? categoryById(id).label.toLowerCase();

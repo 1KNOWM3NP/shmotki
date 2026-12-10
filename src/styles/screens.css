@@ -48,14 +48,16 @@
 .figure { display: grid; grid-template-rows: minmax(0, 36fr) minmax(0, 40fr) minmax(0, 16fr); gap: var(--s2); aspect-ratio: 3 / 4; }
 .figure.has-one { grid-template-rows: minmax(0, 76fr) minmax(0, 16fr); }
 .fig-upper, .fig-lower, .fig-feet { position: relative; display: flex; justify-content: center; align-items: center; gap: var(--s2); min-height: 0; }
-.fig-piece { height: 100%; min-width: 0; display: grid; place-items: center; }
-.fig-piece .item-img { width: 100%; height: 100%; object-fit: contain; }
+.fig-piece { position: relative; height: 100%; min-width: 0; }
+.fig-piece .item-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .fig-upper .fig-piece { flex: 1 1 0; max-width: 58%; }
 .fig-outer { order: -1; }
-.fig-acc { position: absolute; right: 0; top: 0; height: 38%; }
+.fig-feet .fig-acc { flex: 0 1 26%; }
+.fig-lower .fig-piece { flex: 0 1 62%; }
 .fig-feet .fig-piece { flex: 0 1 46%; }
-.fig-hole { height: 100%; aspect-ratio: 1; max-width: 70%; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 7%, transparent); color: color-mix(in srgb, var(--ink) 60%, transparent); font-size: var(--t-sm); border-radius: 50%; }
-.fig-feet .fig-hole { aspect-ratio: 2.4; border-radius: var(--r-control); }
+.fig-hole { height: 100%; width: 40%; display: grid; place-items: center; border: 1.5px dashed color-mix(in srgb, var(--ink) 28%, transparent); border-radius: var(--r-field); color: color-mix(in srgb, var(--ink) 62%, transparent); font-size: var(--t-sm); }
+.fig-upper .fig-hole { width: 56%; }
+.fig-feet .fig-hole { width: 46%; }
 .item-img.photo { object-fit: cover; }
 
 .fill { display: grid; gap: var(--s2); padding: var(--s4); background: var(--stone); }

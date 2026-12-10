@@ -1,7 +1,7 @@
 """Build the example wardrobe: studio shots on white -> transparent cutouts + manifest.
 
 usage: python scripts/build-demo.py <comfy output dir>
-Reads demo_<name>_00001_.png, writes public/demo/<name>.png and public/demo/manifest.json.
+Reads demo_<name>_00001_.png, writes public/demo/<name>.webp and public/demo/manifest.json.
 """
 import json, sys
 from pathlib import Path
@@ -44,8 +44,8 @@ def main():
         files = sorted(src_dir.glob(f'demo_{name}_*.png'))
         if not files:
             print('missing', name); continue
-        cutout(files[-1]).save(dst / f'{name}.png', optimize=True)
-        manifest.append({'file': f'{name}.png', 'categoryId': cat, 'gender': 'women' if name.startswith('w_') else 'men'})
+        cutout(files[-1]).save(dst / f'{name}.webp', quality=82, method=6)
+        manifest.append({'file': f'{name}.webp', 'categoryId': cat, 'gender': 'women' if name.startswith('w_') else 'men'})
     (dst / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding='utf-8')
     print(len(manifest), 'items ->', dst)
 

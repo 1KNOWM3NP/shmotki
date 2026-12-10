@@ -70,7 +70,7 @@ export function evaluate(combo: Item[], ctx: Context, holes: Slot[] = []): Outfi
 
   let reason = h.reason;
   const outer = combo.find((x) => x.slot === 'outer');
-  if (outer && ctx.weather) reason = `${formatTemp(ctx.weather.temp)} — ${categoryById(outer.categoryId).label.toLowerCase()} сверху · ${reason.toLowerCase()}`;
+  if (outer && ctx.weather) reason = `${formatTemp(ctx.weather.temp)}° — ${categoryById(outer.categoryId).label.toLowerCase()} сверху · ${reason.toLowerCase()}`;
   return { itemIds: ids, score, reason, key, holes };
 }
 
@@ -86,6 +86,8 @@ function topLayers(tops: Item[]): Item[][] {
 
 function present(items: Item[], ctx: Context) {
   const s = bySlot(items.filter((it) => fitsWeather(it, ctx.needs)));
+  // below zero, light shoes only when nothing warmer is in the closet
+  if (ctx.needs.seasons.length === 1 && ctx.needs.seasons[0] === 'winter' && s.shoes.some((x) => x.warmth >= 3)) s.shoes = s.shoes.filter((x) => x.warmth >= 3);
   const skip = new Set(ctx.skipped ?? []);
   const wearsTop = s.top.length > 0 || s.onepiece.length > 0;
   const holes: Slot[] = [];

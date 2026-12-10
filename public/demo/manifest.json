@@ -1,0 +1,132 @@
+[
+ {
+  "file": "w_tee.webp",
+  "categoryId": "tshirt",
+  "gender": "women"
+ },
+ {
+  "file": "w_sweatshirt.webp",
+  "categoryId": "longsleeve",
+  "gender": "women"
+ },
+ {
+  "file": "w_knit.webp",
+  "categoryId": "sweater",
+  "gender": "women"
+ },
+ {
+  "file": "w_shirt.webp",
+  "categoryId": "shirt",
+  "gender": "women"
+ },
+ {
+  "file": "w_turtleneck.webp",
+  "categoryId": "sweater",
+  "gender": "women"
+ },
+ {
+  "file": "w_jeans.webp",
+  "categoryId": "jeans",
+  "gender": "women"
+ },
+ {
+  "file": "w_trousers.webp",
+  "categoryId": "trousers",
+  "gender": "women"
+ },
+ {
+  "file": "w_skirt.webp",
+  "categoryId": "skirt",
+  "gender": "women"
+ },
+ {
+  "file": "w_dress.webp",
+  "categoryId": "dress",
+  "gender": "women"
+ },
+ {
+  "file": "w_trench.webp",
+  "categoryId": "coat",
+  "gender": "women"
+ },
+ {
+  "file": "w_puffer.webp",
+  "categoryId": "puffer",
+  "gender": "women"
+ },
+ {
+  "file": "w_sneakers.webp",
+  "categoryId": "sneakers",
+  "gender": "women"
+ },
+ {
+  "file": "w_boots.webp",
+  "categoryId": "boots",
+  "gender": "women"
+ },
+ {
+  "file": "w_bag.webp",
+  "categoryId": "bag",
+  "gender": "women"
+ },
+ {
+  "file": "m_tee.webp",
+  "categoryId": "tshirt",
+  "gender": "men"
+ },
+ {
+  "file": "m_hoodie.webp",
+  "categoryId": "hoodie",
+  "gender": "men"
+ },
+ {
+  "file": "m_sweater.webp",
+  "categoryId": "sweater",
+  "gender": "men"
+ },
+ {
+  "file": "m_oxford.webp",
+  "categoryId": "shirt",
+  "gender": "men"
+ },
+ {
+  "file": "m_jeans.webp",
+  "categoryId": "jeans",
+  "gender": "men"
+ },
+ {
+  "file": "m_chinos.webp",
+  "categoryId": "trousers",
+  "gender": "men"
+ },
+ {
+  "file": "m_cargo.webp",
+  "categoryId": "trousers",
+  "gender": "men"
+ },
+ {
+  "file": "m_bomber.webp",
+  "categoryId": "light-jacket",
+  "gender": "men"
+ },
+ {
+  "file": "m_puffer.webp",
+  "categoryId": "puffer",
+  "gender": "men"
+ },
+ {
+  "file": "m_coat.webp",
+  "categoryId": "coat",
+  "gender": "men"
+ },
+ {
+  "file": "m_sneakers.webp",
+  "categoryId": "sneakers",
+  "gender": "men"
+ },
+ {
+  "file": "m_boots.webp",
+  "categoryId": "boots",
+  "gender": "men"
+ }
+]

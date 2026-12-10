@@ -3,6 +3,19 @@ import { enumerateOutfits, generateOutfits } from './engine';
 import { BLACK, GREEN, GREY, RED, WHITE, makeCtx, makeItem } from './testkit';
 
 describe('engine', () => {
+  test('below zero: warm shoes win over sneakers when both exist', () => {
+    const items = [makeItem('sweater', WHITE), makeItem('jeans', GREY), makeItem('puffer', BLACK), makeItem('sneakers', WHITE), makeItem('boots', BLACK)];
+    const sneakers = items[3].id;
+    const r = generateOutfits(items, makeCtx(-6));
+    expect(r.outfits.length).toBeGreaterThan(0);
+    expect(r.outfits.every((o) => !o.itemIds.includes(sneakers))).toBe(true);
+  });
+
+  test('below zero with only sneakers: sneakers still used', () => {
+    const items = [makeItem('sweater', WHITE), makeItem('jeans', GREY), makeItem('puffer', BLACK), makeItem('sneakers', WHITE)];
+    expect(generateOutfits(items, makeCtx(-6)).outfits[0].itemIds).toContain(items[3].id);
+  });
+
   test('no shoes: outfits still come, with a shoes hole', () => {
     const r = generateOutfits([makeItem('tshirt', WHITE), makeItem('jeans', GREY)], makeCtx(20));
     expect(r.outfits.length).toBe(1);

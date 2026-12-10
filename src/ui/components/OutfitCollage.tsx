@@ -21,12 +21,14 @@ export function OutfitCollage({ items, holes = [] }: { items: Item[]; holes?: Sl
     <div className={`figure ${one ? 'has-one' : ''}`}>
       <div className="fig-upper">
         {outer && <div className="fig-piece fig-outer"><ItemImage item={outer} /></div>}
-        {(one ? [one] : tops.slice(outer ? -1 : -2)).map((t) => <div key={t.id} className="fig-piece fig-top"><ItemImage item={t} /></div>)}
+        {(one ? [one] : tops.slice(-2)).map((t) => <div key={t.id} className="fig-piece fig-top"><ItemImage item={t} /></div>)}
         {!one && !tops.length && hole('top')}
-        {acc && <div className="fig-piece fig-acc"><ItemImage item={acc} /></div>}
       </div>
       {!one && <div className="fig-lower">{bottom ? <div className="fig-piece"><ItemImage item={bottom} /></div> : hole('bottom')}</div>}
-      <div className="fig-feet">{shoes ? <div className="fig-piece"><ItemImage item={shoes} /></div> : hole('shoes')}</div>
+      <div className="fig-feet">
+        {shoes ? <div className="fig-piece"><ItemImage item={shoes} /></div> : hole('shoes')}
+        {acc && <div className="fig-piece fig-acc"><ItemImage item={acc} /></div>}
+      </div>
     </div>
   );
 }

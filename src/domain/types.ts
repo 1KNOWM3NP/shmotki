@@ -37,6 +37,8 @@ export interface Item {
   cutoutOk: boolean;
   embedding: number[];
   wornAt: number[];
+  /** part of the example wardrobe; removed in one tap */
+  demo?: boolean;
 }
 
 export interface Outfit {

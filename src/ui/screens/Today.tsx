@@ -9,6 +9,7 @@ import { GearIcon } from '../components/icons';
 import { OutfitCard } from '../components/OutfitCard';
 import { todayContext } from '../context';
 import { useKeyList, usePrefs } from '../hooks';
+import { loadDemo, removeDemo } from '../demo';
 
 const OCCASIONS: [Occasion, string][] = [
   ['daily', 'Каждый день'], ['work', 'Работа'], ['date', 'Свидание'], ['evening', 'Вечер'], ['sport', 'Спорт'],
@@ -54,6 +55,10 @@ export function Today({ items, settings, weather, save, onSettings, onAdd, onSho
     }
   };
 
+  const [demoBusy, setDemoBusy] = useState(false);
+  const showDemo = async () => { setDemoBusy(true); try { await loadDemo(settings.gender); } finally { setDemoBusy(false); } };
+  const hasDemo = items.some((i) => i.demo);
+
   const oldest = items.reduce((m, i) => Math.min(m, i.createdAt), Date.now());
   const needBackup = items.length >= 5 && Date.now() - oldest > 3 * 864e5
     && (!settings.lastExportAt || Date.now() - settings.lastExportAt > 14 * 864e5);
@@ -70,7 +75,14 @@ export function Today({ items, settings, weather, save, onSettings, onAdd, onSho
         <button className="icon-btn" onClick={onSettings} aria-label="Настройки"><GearIcon /></button>
       </header>
 
-      {needBackup && (
+      {hasDemo && (
+        <div className="banner">
+          <span>Это пример гардероба. Свои вещи добавляются через «+».</span>
+          <button className="btn btn-small" onClick={removeDemo}>Убрать</button>
+        </div>
+      )}
+
+      {needBackup && !hasDemo && (
         <div className="banner">
           <span>Шкаф хранится только на телефоне. Сохрани копию.</span>
           <button className="btn btn-ghost small" onClick={onSettings}>Сохранить</button>
@@ -87,7 +99,8 @@ export function Today({ items, settings, weather, save, onSettings, onAdd, onSho
         <div className="empty">
           <p className="h-section">Шкаф пока пустой</p>
           <p className="muted">Начни с одной вещи. Образ соберу сразу, а чего не хватает, подскажу и найду в магазинах.</p>
-          <button className="btn btn-tape" onClick={onAdd}>Добавить первую вещь</button>
+          <button className="btn btn-primary" onClick={onAdd}>Добавить первую вещь</button>
+          <button className="link" disabled={demoBusy} onClick={showDemo}>{demoBusy ? 'Раскладываю пример…' : 'Сначала посмотреть на примере'}</button>
         </div>
       ) : outfits.length === 0 ? (
         <div className="empty">

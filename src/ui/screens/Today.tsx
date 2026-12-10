@@ -15,10 +15,10 @@ const OCCASIONS: [Occasion, string][] = [
 ];
 
 
-function weatherLine(w: Weather | null, city: string) {
-  if (!w) return city || 'Сегодня';
+function weatherParts(w: Weather | null, city: string): [string, string] {
+  if (!w) return [city || 'Сегодня', 'погода не загрузилась, подбираю по сезону'];
   const sky = w.precip ? (w.temp < 1 ? 'снег' : 'дождь') : 'без осадков';
-  return `${formatTemp(w.temp)}, ${sky}`;
+  return [`${formatTemp(w.temp)}°`, city ? `${sky}, ${city}` : sky];
 }
 
 export function Today({ items, settings, weather, save, onSettings, onAdd, onShop }: {
@@ -63,8 +63,9 @@ export function Today({ items, settings, weather, save, onSettings, onAdd, onSho
     <main className="screen today">
       <header className="today-head">
         <div>
-          <p className="today-date">{date}{!weather && settings.city ? ' · погода не загрузилась, подбираю по сезону' : ''}</p>
-          <h1 className="h-display">{weatherLine(weather, settings.city)}</h1>
+          <p className="today-date">{date}</p>
+          <h1 className="h-display">{weatherParts(weather, settings.city)[0]}</h1>
+          <p className="today-sky">{weatherParts(weather, settings.city)[1]}</p>
         </div>
         <button className="icon-btn" onClick={onSettings} aria-label="Настройки"><GearIcon /></button>
       </header>

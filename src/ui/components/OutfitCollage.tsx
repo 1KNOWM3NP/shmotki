@@ -1,46 +1,32 @@
 import type { Item, Slot } from '../../domain/types';
 import { ItemImage } from './ItemImage';
 
-type Box = { l: number; t: number; w: number; h: number; r: number; z: number };
+const HOLE_LABEL: Partial<Record<Slot, string>> = { top: 'нет верха', bottom: 'нет низа', shoes: 'нет обуви' };
 
-// Hand-placed composition, like garments laid out for a shoot.
-const BOX: Record<Slot, Box> = {
-  outer: { l: 0, t: 3, w: 52, h: 62, r: -3, z: 1 },
-  top: { l: 26, t: 2, w: 48, h: 44, r: 2, z: 3 },
-  onepiece: { l: 22, t: 2, w: 54, h: 76, r: 1, z: 3 },
-  bottom: { l: 12, t: 38, w: 46, h: 58, r: -1.5, z: 2 },
-  shoes: { l: 58, t: 70, w: 38, h: 27, r: 4, z: 4 },
-  accessory: { l: 70, t: 4, w: 28, h: 28, r: -5, z: 5 },
-};
-const TOP_ALONE: Box = { l: 8, t: 2, w: 54, h: 46, r: -2, z: 3 };
-// the lighter top peeks out from under the hoodie or sweater
-const UNDER: Box = { l: 48, t: 0, w: 42, h: 38, r: 7, z: 2 };
-
-const HOLE_LABEL: Record<Slot, string> = {
-  top: 'верх', bottom: 'низ', shoes: 'обувь', outer: '', onepiece: '', accessory: '',
-};
-
+/**
+ * The outfit stands like an invisible person: top over bottom over shoes,
+ * the coat beside the top it covers. Reading order is body order.
+ */
 export function OutfitCollage({ items, holes = [] }: { items: Item[]; holes?: Slot[] }) {
-  const hasOuter = items.some((i) => i.slot === 'outer');
-  const tops = items.filter((i) => i.slot === 'top');
-  const boxFor = (it: Item): Box => {
-    if (it.slot !== 'top') return BOX[it.slot];
-    if (tops.length > 1 && it === tops[0]) return UNDER;
-    return hasOuter ? BOX.top : TOP_ALONE;
-  };
-  const place = (b: Box) => ({ left: `${b.l}%`, top: `${b.t}%`, width: `${b.w}%`, height: `${b.h}%`, zIndex: b.z, transform: `rotate(${b.r}deg)` });
+  const by = (s: Slot) => items.filter((i) => i.slot === s);
+  const outer = by('outer')[0];
+  const tops = by('top');
+  const one = by('onepiece')[0];
+  const bottom = by('bottom')[0];
+  const shoes = by('shoes')[0];
+  const acc = by('accessory')[0];
+  const hole = (s: Slot) => holes.includes(s) && HOLE_LABEL[s] ? <div className="fig-hole"><span>{HOLE_LABEL[s]}</span></div> : null;
+
   return (
-    <div className="collage">
-      {items.map((it) => (
-        <div key={it.id} className="collage-piece" style={place(boxFor(it))}>
-          <ItemImage item={it} />
-        </div>
-      ))}
-      {holes.map((h) => HOLE_LABEL[h] && (
-        <div key={h} className="collage-hole" style={place({ ...BOX[h], r: 0, z: 0 })}>
-          <span>{HOLE_LABEL[h]}</span>
-        </div>
-      ))}
+    <div className={`figure ${one ? 'has-one' : ''}`}>
+      <div className="fig-upper">
+        {outer && <div className="fig-piece fig-outer"><ItemImage item={outer} /></div>}
+        {(one ? [one] : tops.slice(outer ? -1 : -2)).map((t) => <div key={t.id} className="fig-piece fig-top"><ItemImage item={t} /></div>)}
+        {!one && !tops.length && hole('top')}
+        {acc && <div className="fig-piece fig-acc"><ItemImage item={acc} /></div>}
+      </div>
+      {!one && <div className="fig-lower">{bottom ? <div className="fig-piece"><ItemImage item={bottom} /></div> : hole('bottom')}</div>}
+      <div className="fig-feet">{shoes ? <div className="fig-piece"><ItemImage item={shoes} /></div> : hole('shoes')}</div>
     </div>
   );
 }

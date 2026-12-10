@@ -1,3 +1,5 @@
+import '@fontsource/fira-sans-extra-condensed/cyrillic-700.css';
+import '@fontsource/fira-sans-extra-condensed/latin-700.css';
 import '@fontsource/onest/cyrillic-400.css';
 import '@fontsource/onest/cyrillic-500.css';
 import '@fontsource/onest/latin-400.css';

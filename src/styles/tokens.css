@@ -1,23 +1,29 @@
 :root {
-  --studio: #e8e9ec;      /* photo backdrop: items stand on it */
-  --studio-deep: #dcdee2;
-  --paper: #fbfbfa;       /* labels, sheets */
-  --ink: #1d2128;
-  --graphite: #646a73;
-  --line: #c9ccd2;
-  --tape: #f1c94a;        /* tailor's measuring tape */
-  --tape-ink: #3a2f05;
-  --danger: #b23a2e;
+  /* one ground, one ink; colour comes from the clothes, never from chrome */
+  --ground: #ffffff;
+  --stone: #f2f1ee;        /* tone step: tiles, fields, quiet buttons */
+  --stone-deep: #e6e4e0;
+  --ink: #141414;
+  --graphite: #6b6b6b;     /* secondary notes only */
+  --line: #e2e0dc;         /* form fields only */
+  --danger: #b0302a;
 
-  --font-display: 'Onest', system-ui, sans-serif;
+  /* legacy names kept for screens not yet restyled */
+  --studio: var(--ground);
+  --studio-deep: var(--stone);
+  --paper: var(--ground);
+  --tape: var(--ink);
+  --tape-ink: var(--ground);
+
+  --font-display: 'Fira Sans Extra Condensed', 'Onest', system-ui, sans-serif;
   --font-ui: 'Onest', system-ui, sans-serif;
 
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
-  --r-label: 2px;
-  --r-control: 10px;
-  --r-sheet: 22px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+  --r-control: 999px;      /* buttons and chips: fully round, decided once */
+  --r-field: 12px;
+  --r-sheet: 0;            /* pictures and fields stay square */
 
-  --t-xs: 12px; --t-sm: 14px; --t-md: 16px; --t-lg: 20px; --t-xl: 28px; --t-xxl: 40px;
+  --t-xs: 12px; --t-sm: 14px; --t-md: 16px; --t-lg: 20px; --t-xl: 30px; --t-xxl: 56px;
   --ease-out: cubic-bezier(.2, .8, .2, 1);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);

@@ -6,6 +6,7 @@ import { checkPurchase } from '../../domain/purchase';
 import { shopLinks } from '../../domain/shop';
 import type { Item, Settings } from '../../domain/types';
 import { analyzeImage, type Analysis } from '../../ml/client';
+import { BackIcon } from '../components/icons';
 import { Swatches } from '../components/ItemFields';
 import { ItemImage } from '../components/ItemImage';
 import { ModelProgress } from '../components/ModelProgress';
@@ -16,14 +17,21 @@ import { draftFrom, itemFrom, plural } from '../itemFactory';
 
 const PRICES: [number | null, string][] = [[2000, 'до 2 000 ₽'], [5000, 'до 5 000 ₽'], [10000, 'до 10 000 ₽'], [null, 'Любая цена']];
 
-export function Shop({ items, settings, save }: { items: Item[]; settings: Settings; save: (s: Partial<Settings>) => Promise<void> }) {
+export function Shop({ items, settings, save, onClose }: {
+  items: Item[]; settings: Settings; save: (s: Partial<Settings>) => Promise<void>; onClose: () => void;
+}) {
   return (
-    <main className="screen shop">
-      <h1 className="h-display">Купить</h1>
-      <Check items={items} settings={settings} />
-      <h2 className="h-section shop-gaps-head">Чего не хватает</h2>
-      <Gaps items={items} settings={settings} save={save} />
-    </main>
+    <div className="overlay" role="dialog" aria-label="Перед покупкой">
+      <div className="overlay-head">
+        <button className="icon-btn" onClick={onClose} aria-label="Назад"><BackIcon /></button>
+        <h1 className="h-section">Перед покупкой</h1>
+      </div>
+      <main className="screen shop">
+        <Check items={items} settings={settings} />
+        <h2 className="h-section shop-gaps-head">Чего не хватает в шкафу</h2>
+        <Gaps items={items} settings={settings} save={save} />
+      </main>
+    </div>
   );
 }
 

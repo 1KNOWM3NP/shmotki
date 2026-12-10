@@ -10,10 +10,10 @@ export function OutfitCard({ outfit, items, onFeedback, compact = false, fill = 
   outfit: Outfit; items: Item[]; onFeedback?: (fb: Feedback) => void; compact?: boolean;
   fill?: Suggestion[]; maxPrice?: number | null; onSkip?: (slot: Slot) => void;
 }) {
-  const [state, setState] = useState<'none' | 'like' | 'wear'>('none');
+  const [state, setState] = useState<'none' | 'dislike' | 'wear'>('none');
   const its = outfit.itemIds.map((id) => items.find((x) => x.id === id)).filter((x): x is Item => !!x);
   const act = (fb: Feedback) => {
-    if (fb !== 'dislike') setState(fb === 'like' ? 'like' : 'wear');
+    setState(fb === 'wear' ? 'wear' : 'dislike');
     onFeedback?.(fb);
   };
   return (
@@ -38,12 +38,9 @@ export function OutfitCard({ outfit, items, onFeedback, compact = false, fill = 
       ))}
       {onFeedback && (
         <div className="outfit-actions">
-          <button className="btn btn-ghost" onClick={() => act('dislike')}>Не то</button>
-          <button className="btn" aria-pressed={state === 'like'} onClick={() => act('like')} disabled={state !== 'none'}>
-            {state === 'like' ? 'Запомнил' : 'Нравится'}
-          </button>
+          <button className="btn" onClick={() => act('dislike')} disabled={state !== 'none'}>Не моё</button>
           <button className="btn btn-tape" onClick={() => act('wear')} disabled={state === 'wear'}>
-            {state === 'wear' ? 'Отмечено' : 'Надену'}
+            {state === 'wear' ? 'Запомнил' : 'Надену'}
           </button>
         </div>
       )}

@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { db } from '../../db/db';
-import { categoriesFor } from '../../domain/catalog';
+import { categoriesFor, categoryById } from '../../domain/catalog';
 import type { Gender } from '../../domain/types';
 import { analyzeImage, type Analysis } from '../../ml/client';
+import { CategoryPicker } from '../components/CategoryPicker';
 import { BackIcon, CloseIcon } from '../components/icons';
-import { ItemFields, Swatches } from '../components/ItemFields';
 import { blobUrl } from '../components/ItemImage';
 import { ModelProgress } from '../components/ModelProgress';
-import { draftFrom, itemFrom, type Draft } from '../itemFactory';
+import { describeDraft, draftFrom, itemFrom, plural, withCategory, type Draft } from '../itemFactory';
 
-interface Entry { key: string; itemId: string; file: File; status: 'wait' | 'work' | 'ready' | 'error'; stage?: string; analysis?: Analysis; draft?: Draft; error?: string }
+interface Entry { key: string; itemId: string; file: File; status: 'wait' | 'work' | 'saved' | 'error'; stage?: string; analysis?: Analysis; draft?: Draft; error?: string; fixing?: boolean }
 
 const STAGE: Record<string, string> = { 'loading-models': 'Готовлю нейросети…', cutout: 'Убираю фон…', classify: 'Определяю, что это…' };
 
-export function AddItems({ gender, onClose }: { gender: Gender; onClose: () => void }) {
+export function AddItems({ gender, onClose, onCheck }: { gender: Gender; onClose: () => void; onCheck: () => void }) {
   const [entries, setEntries] = useState<Entry[]>([]);
   const running = useRef(false);
   const queue = useRef<Entry[]>([]);
@@ -22,6 +22,7 @@ export function AddItems({ gender, onClose }: { gender: Gender; onClose: () => v
 
   const patch = (key: string, p: Partial<Entry>) => setEntries((es) => es.map((e) => (e.key === key ? { ...e, ...p } : e)));
 
+  // every photo is saved the moment it is understood: no form, no save button
   const pump = async () => {
     if (running.current) return;
     running.current = true;
@@ -30,7 +31,9 @@ export function AddItems({ gender, onClose }: { gender: Gender; onClose: () => v
       patch(e.key, { status: 'work' });
       try {
         const a = await analyzeImage(e.file, (s) => patch(e.key, { stage: s }));
-        patch(e.key, { status: 'ready', analysis: a, draft: draftFrom(a, allowed) });
+        const draft = draftFrom(a, allowed);
+        await db.items.put({ ...itemFrom(a, draft, e.itemId), createdAt: Date.now() });
+        patch(e.key, { status: 'saved', analysis: a, draft });
       } catch (err) {
         patch(e.key, { status: 'error', error: err instanceof Error ? err.message : String(err) });
       }
@@ -46,43 +49,35 @@ export function AddItems({ gender, onClose }: { gender: Gender; onClose: () => v
     pump();
   };
 
-  const [saving, setSaving] = useState(false);
-  const ready = entries.filter((e) => e.status === 'ready');
-  const saveAll = async () => {
-    if (saving) return;
-    setSaving(true);
-    const batch = ready;
-    // ids are fixed per entry, so a repeated save overwrites instead of duplicating
-    await db.items.bulkPut(batch.map((e, i) => ({ ...itemFrom(e.analysis!, e.draft!, e.itemId), createdAt: Date.now() + i })));
-    const saved = new Set(batch.map((e) => e.key));
-    setEntries((es) => {
-      const left = es.filter((e) => !saved.has(e.key));
-      if (!left.length) setTimeout(onClose);
-      return left;
-    });
-    setSaving(false);
+  const recategorize = (e: Entry, id: string) => {
+    const d = withCategory(e.draft!, id);
+    const cat = categoryById(id);
+    db.items.update(e.itemId, { categoryId: cat.id, slot: cat.slot, warmth: cat.warmth, formality: d.formality, seasons: d.seasons });
+    patch(e.key, { draft: d, fixing: false });
   };
-  const close = () => {
-    if (ready.length && !confirm(`Не сохранено: ${ready.length}. Закрыть без сохранения?`)) return;
-    onClose();
+
+  const remove = (e: Entry) => {
+    queue.current = queue.current.filter((x) => x.key !== e.key);
+    if (e.status === 'saved') db.items.delete(e.itemId);
+    setEntries((es) => es.filter((x) => x.key !== e.key));
   };
+
   useEffect(() => () => { queue.current = []; }, []);
-  const remove = (key: string) => {
-    queue.current = queue.current.filter((e) => e.key !== key);
-    setEntries((es) => es.filter((e) => e.key !== key));
-  };
+  const busy = entries.some((e) => e.status === 'wait' || e.status === 'work');
+  const saved = entries.filter((e) => e.status === 'saved').length;
 
   return (
     <div className="overlay" role="dialog" aria-label="Добавить вещи">
       <div className="overlay-head">
-        <button className="icon-btn" onClick={close} aria-label="Назад"><BackIcon /></button>
-        <h1 className="h-section">Новые вещи</h1>
+        <button className="icon-btn" onClick={onClose} aria-label="Назад"><BackIcon /></button>
+        <h1 className="h-section">{saved ? `В шкафу +${saved} ${plural(saved, 'вещь', 'вещи', 'вещей')}` : 'Новые вещи'}</h1>
       </div>
       <div className="screen add">
         <ModelProgress active={entries.some((e) => e.status === 'work')} />
         {entries.length === 0 && (
           <div className="empty">
-            <p className="muted">Можно выбрать сразу много фото из галереи или снять камерой. Лучше по одной вещи в кадре, целиком, на ровном фоне.</p>
+            <p className="muted">Лучше всего: вещь разложена на полу, снято сверху. Можно выбрать сразу много фото.</p>
+            <button className="link muted small" onClick={onCheck}>Присматриваешь вещь в магазине? Проверить перед покупкой</button>
           </div>
         )}
         <ul className="drafts">
@@ -93,22 +88,25 @@ export function AddItems({ gender, onClose }: { gender: Gender; onClose: () => v
                   className={e.analysis?.cutoutOk ? 'item-img cut' : 'item-img photo'} />
               </div>
               <div className="draft-body">
-                <button className="icon-btn draft-x" aria-label="Убрать" onClick={() => remove(e.key)}><CloseIcon /></button>
+                <button className="icon-btn draft-x" aria-label="Убрать" onClick={() => remove(e)}><CloseIcon /></button>
                 {e.status === 'wait' && <p className="muted small">В очереди</p>}
                 {e.status === 'work' && <p className="muted small">{STAGE[e.stage ?? 'loading-models']}</p>}
                 {e.status === 'error' && <p className="small error">Не получилось разобрать фото: {e.error}</p>}
-                {e.status === 'ready' && e.draft && (
+                {e.status === 'saved' && e.draft && (
                   <>
-                    {!e.analysis!.cutoutOk && <p className="small muted">Фон убрать не вышло, оставлю фото как есть.</p>}
-                    <Swatches colors={e.analysis!.colors} />
+                    <button className="draft-cat" onClick={() => patch(e.key, { fixing: !e.fixing })} aria-expanded={!!e.fixing}>
+                      {categoryById(e.draft.categoryId).label}
+                    </button>
+                    <p className="muted small no-margin">{describeDraft(e.draft)}</p>
+                    {!e.analysis!.cutoutOk && <p className="small muted no-margin">Фон убрать не вышло, оставил фото как есть.</p>}
                   </>
                 )}
               </div>
-              {e.status === 'ready' && e.draft && (
+              {e.fixing && e.draft && (
                 <div className="draft-fields">
-                  <ItemFields draft={e.draft} gender={gender}
+                  <CategoryPicker value={e.draft.categoryId} gender={gender}
                     guesses={e.analysis!.categoryScores.filter((s) => allowed.has(s.id)).slice(0, 3).map((s) => s.id)}
-                    onChange={(d) => patch(e.key, { draft: d })} />
+                    onChange={(id) => recategorize(e, id)} />
                 </div>
               )}
             </li>
@@ -117,11 +115,11 @@ export function AddItems({ gender, onClose }: { gender: Gender; onClose: () => v
 
         <input ref={input} type="file" accept="image/*" multiple hidden onChange={(ev) => { add(ev.target.files); ev.target.value = ''; }} />
         <div className="add-bar">
-          <button className="btn grow" onClick={() => input.current?.click()}>{entries.length ? 'Ещё фото' : 'Выбрать фото'}</button>
-          {ready.length > 0 && (
-            <button className="btn btn-tape grow" onClick={saveAll} disabled={saving}>
-              Сохранить ({ready.length})
-            </button>
+          <button className={`btn grow ${entries.length ? '' : 'btn-tape'}`} onClick={() => input.current?.click()}>
+            {entries.length ? 'Ещё фото' : 'Выбрать фото'}
+          </button>
+          {entries.length > 0 && (
+            <button className="btn btn-tape grow" onClick={onClose} disabled={busy}>{busy ? 'Разбираю…' : 'Готово'}</button>
           )}
         </div>
       </div>

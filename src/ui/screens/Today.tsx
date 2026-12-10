@@ -16,14 +16,14 @@ const OCCASIONS: [Occasion, string][] = [
 
 
 function weatherLine(w: Weather | null, city: string) {
-  if (!w) return city ? `${city}, погода не загрузилась` : 'Погода по сезону';
+  if (!w) return city || 'Сегодня';
   const sky = w.precip ? (w.temp < 1 ? 'снег' : 'дождь') : 'без осадков';
   return `${formatTemp(w.temp)}, ${sky}`;
 }
 
-export function Today({ items, settings, weather, save, onSettings, onAdd }: {
+export function Today({ items, settings, weather, save, onSettings, onAdd, onShop }: {
   items: Item[]; settings: Settings; weather: Weather | null; save: (s: Partial<Settings>) => Promise<void>;
-  onSettings: () => void; onAdd: () => void;
+  onSettings: () => void; onAdd: () => void; onShop: () => void;
 }) {
   const [occasion, setOccasion] = useState<Occasion>('daily');
   const [prefs, savePrefs] = usePrefs();
@@ -63,7 +63,7 @@ export function Today({ items, settings, weather, save, onSettings, onAdd }: {
     <main className="screen today">
       <header className="today-head">
         <div>
-          <p className="today-date">{date}</p>
+          <p className="today-date">{date}{!weather && settings.city ? ' · погода не загрузилась, подбираю по сезону' : ''}</p>
           <h1 className="h-display">{weatherLine(weather, settings.city)}</h1>
         </div>
         <button className="icon-btn" onClick={onSettings} aria-label="Настройки"><GearIcon /></button>
@@ -85,13 +85,14 @@ export function Today({ items, settings, weather, save, onSettings, onAdd }: {
       {items.length === 0 ? (
         <div className="empty">
           <p className="h-section">Шкаф пока пустой</p>
-          <p className="muted">Сфоткай несколько вещей: верх, низ и обувь. Этого хватит для первых образов.</p>
-          <button className="btn btn-tape" onClick={onAdd}>Сфоткать вещи</button>
+          <p className="muted">Начни с одной вещи. Образ соберу сразу, а чего не хватает, подскажу и найду в магазинах.</p>
+          <button className="btn btn-tape" onClick={onAdd}>Добавить первую вещь</button>
         </div>
       ) : outfits.length === 0 ? (
         <div className="empty">
           <p className="h-section">Для этого повода не складывается</p>
-          <p className="muted">Вещи есть, но вместе они сюда не подходят. Выбери другой повод или посмотри, что докупить, во вкладке «Купить».</p>
+          <p className="muted">Вещи есть, но вместе они сюда не подходят. Выбери другой повод или посмотри, чего не хватает.</p>
+          <button className="btn" onClick={onShop}>Чего не хватает</button>
         </div>
       ) : (
         <>

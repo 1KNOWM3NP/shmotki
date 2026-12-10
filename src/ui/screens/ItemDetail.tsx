@@ -4,13 +4,14 @@ import { categoryById } from '../../domain/catalog';
 import { generateOutfits } from '../../domain/engine';
 import type { Gender, Item } from '../../domain/types';
 import { BackIcon } from '../components/icons';
-import { ItemFields, Swatches } from '../components/ItemFields';
+import { CategoryPicker } from '../components/CategoryPicker';
+import { Swatches } from '../components/ItemFields';
 import { ItemImage } from '../components/ItemImage';
 import { OutfitCard } from '../components/OutfitCard';
 import { StudioPhoto } from '../components/StudioPhoto';
 import { anyWeatherContext } from '../context';
 import { useKeyList, usePrefs } from '../hooks';
-import { plural, type Draft } from '../itemFactory';
+import { describeDraft, plural, withCategory, type Draft } from '../itemFactory';
 
 export function ItemDetail({ item, items, gender, hfToken, onClose }: { item: Item; items: Item[]; gender: Gender; hfToken?: string; onClose: () => void }) {
   const [prefs] = usePrefs();
@@ -27,8 +28,10 @@ export function ItemDetail({ item, items, gender, hfToken, onClose }: { item: It
   const worn = item.wornAt.length;
   const last = worn ? new Date(item.wornAt[worn - 1]).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) : null;
   const draft: Draft = { categoryId: item.categoryId, formality: item.formality, seasons: item.seasons };
-  const saveDraft = (d: Draft) => {
-    const cat = categoryById(d.categoryId);
+  const setCategory = (id: string) => {
+    const d = withCategory(draft, id);
+    const cat = categoryById(id);
+    setEditing(false);
     db.items.update(item.id, { categoryId: cat.id, slot: cat.slot, warmth: cat.warmth, formality: d.formality, seasons: d.seasons });
   };
   const remove = async () => { await db.items.delete(item.id); onClose(); };
@@ -40,7 +43,11 @@ export function ItemDetail({ item, items, gender, hfToken, onClose }: { item: It
       </div>
       <div className="screen detail">
         <div className="detail-pic"><ItemImage item={item} /></div>
-        <h1 className="h-display">{categoryById(item.categoryId).label}</h1>
+        <button className="detail-cat" onClick={() => setEditing(!editing)} aria-expanded={editing}>
+          <h1 className="h-display">{categoryById(item.categoryId).label}</h1>
+        </button>
+        {editing && <CategoryPicker value={item.categoryId} guesses={[]} gender={gender} onChange={setCategory} />}
+        <p className="muted small no-margin">{describeDraft(draft)}</p>
         <Swatches colors={item.colors} />
         <p className="muted small">
           {worn ? `В образах: ${worn} ${plural(worn, 'раз', 'раза', 'раз')}, последний — ${last}.` : 'Отметок «Надену» пока нет.'}
@@ -53,18 +60,13 @@ export function ItemDetail({ item, items, gender, hfToken, onClose }: { item: It
               {outfits.map((o) => <OutfitCard key={o.key} outfit={o} items={items} compact />)}
             </div>
           ) : (
-            <p className="muted">Пока не с чем: в шкафу не хватает вещей, которые к ней подходят. Загляни во вкладку «Купить», там подскажу.</p>
+            <p className="muted">Пока не с чем: в шкафу не хватает вещей, которые к ней подходят. Что докупить, подскажу на экране «Образ».</p>
           )}
         </section>
 
         <StudioPhoto item={item} hfToken={hfToken} />
 
         <section className="detail-section">
-          {editing ? (
-            <ItemFields draft={draft} gender={gender} guesses={[]} onChange={saveDraft} />
-          ) : (
-            <button className="btn btn-block" onClick={() => setEditing(true)}>Поправить тип и сезон</button>
-          )}
           {confirm ? (
             <div className="row">
               <button className="btn btn-danger grow" onClick={remove}>Да, удалить</button>

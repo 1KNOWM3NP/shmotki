@@ -41,7 +41,7 @@
 .outfit-names { margin: 0; font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; }
 .outfit-names::first-letter { text-transform: uppercase; }
 .outfit-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s2); }
-.outfit-compact { flex: 0 0 62%; }
+.feed > .outfit-compact { flex: 0 0 58%; scroll-snap-align: start; }
 .outfit-compact .outfit-stage { padding: var(--s3); }
 
 /* the figure: an invisible person wearing the look */
@@ -72,7 +72,9 @@
 .tile { display: grid; gap: var(--s2); width: 100%; border: 0; padding: 0 0 var(--s4); background: none; text-align: left; }
 .tile .item-img { width: 100%; aspect-ratio: 4 / 5; object-fit: contain; background: var(--stone); padding: var(--s5); transition: transform .2s var(--ease-out); }
 .tile:active .item-img { transform: scale(.98); }
-.tile-label { font-size: var(--t-sm); color: var(--ink); padding: 0 var(--s3); }
+.tile-label { display: flex; align-items: center; gap: 6px; font-size: var(--t-sm); color: var(--ink); padding: 0 var(--s3); }
+.tile-label .swatch { width: 10px; height: 10px; flex: none; }
+.tile-label .swatch + .swatch { margin-left: -4px; }
 
 /* ── add items ───────────────────────────────────────── */
 .drafts { list-style: none; margin: 0 0 var(--s5); padding: 0; display: grid; gap: var(--s3); }
@@ -120,3 +122,5 @@
 .gap-gain { margin: 0 0 var(--s2); color: var(--graphite); font-size: var(--t-sm); }
 .gap-links { display: flex; flex-wrap: wrap; gap: var(--s1); }
 .shop-gaps-head { margin-top: var(--s7); margin-bottom: var(--s3); }
+
+.detail-fix { justify-self: start; }

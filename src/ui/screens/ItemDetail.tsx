@@ -43,8 +43,9 @@ export function ItemDetail({ item, items, gender, hfToken, onClose }: { item: It
       </div>
       <div className="screen detail">
         <div className="detail-pic"><ItemImage item={item} /></div>
-        <button className="detail-cat" onClick={() => setEditing(!editing)} aria-expanded={editing}>
-          <h1 className="h-display">{categoryById(item.categoryId).label}</h1>
+        <h1 className="h-display">{categoryById(item.categoryId).label}</h1>
+        <button className="link muted small detail-fix" onClick={() => setEditing(!editing)} aria-expanded={editing}>
+          {editing ? 'Готово' : `Не ${categoryById(item.categoryId).label.toLowerCase()}?`}
         </button>
         {editing && <CategoryPicker value={item.categoryId} guesses={[]} gender={gender} onChange={setCategory} />}
         <p className="muted small no-margin">{describeDraft(draft)}</p>

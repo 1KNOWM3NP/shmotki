@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { categoryById } from '../../domain/catalog';
 import type { Item, Slot } from '../../domain/types';
-import { PlusIcon } from '../components/icons';
 import { ItemImage } from '../components/ItemImage';
 import { plural } from '../itemFactory';
 
@@ -21,7 +20,6 @@ export function Closet({ items, onAdd, onOpen }: { items: Item[]; onAdd: () => v
           <h1 className="h-display">Шкаф</h1>
           <p className="muted small no-margin">{items.length} {plural(items.length, 'вещь', 'вещи', 'вещей')}</p>
         </div>
-        {items.length > 0 && <button className="btn btn-tape" onClick={onAdd}><PlusIcon /> Добавить</button>}
       </header>
 
       {items.length > 0 && (
@@ -44,7 +42,7 @@ export function Closet({ items, onAdd, onOpen }: { items: Item[]; onAdd: () => v
             <li key={it.id}>
               <button className="tile" onClick={() => onOpen(it.id)}>
                 <ItemImage item={it} />
-                <span className="tile-label">{categoryById(it.categoryId).label}</span>
+                <span className="tile-label">{it.colors.slice(0, 2).map((c, i) => <span key={i} className="swatch" style={{ background: `rgb(${c.rgb.join(',')})` }} />)}{categoryById(it.categoryId).label}</span>
               </button>
             </li>
           ))}

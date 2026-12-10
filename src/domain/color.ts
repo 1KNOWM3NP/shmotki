@@ -91,20 +91,20 @@ export function harmony(colors: Swatch[]): { kind: HarmonyKind; score: number; r
   const nNames = neutrals.map((c) => c.name);
 
   if (accents.length === 0) {
-    return { kind: 'neutral', score: 0.8, reason: `Спокойная нейтральная база: ${list(nNames)} сочетаются без усилий.` };
+    return { kind: 'neutral', score: 0.8, reason: `Спокойные цвета` };
   }
   if (accents.length === 1) {
     const a = accents[0].name;
-    return { kind: 'single-accent', score: 0.9, reason: `Единственный яркий цвет здесь ${a}, ${nNames.length ? list(nNames) + ' его не перебивают' : 'и ему ничего не мешает'}.` };
+    return { kind: 'single-accent', score: 0.9, reason: `Акцент — ${a}` };
   }
   let maxD = 0;
   for (let i = 0; i < accents.length; i++)
     for (let j = i + 1; j < accents.length; j++) maxD = Math.max(maxD, hueDistance(accents[i].lch[2], accents[j].lch[2]));
   const aNames = list(accents.map((c) => c.name));
-  if (maxD < 25) return { kind: 'tone-on-tone', score: 0.85, reason: `Тон в тон: ${aNames} из одной гаммы, образ выглядит собранным.` };
-  if (maxD < 50) return { kind: 'analogous', score: 0.8, reason: `${cap(aNames)} стоят рядом на цветовом круге, поэтому переход мягкий.` };
+  if (maxD < 25) return { kind: 'tone-on-tone', score: 0.85, reason: `Тон в тон` };
+  if (maxD < 50) return { kind: 'analogous', score: 0.8, reason: `${cap(aNames)} — мягко` };
   if (accents.length === 2 && maxD >= 150) {
-    return { kind: 'contrast', score: 0.7, reason: `${cap(aNames)} дают контрастную пару${nNames.length ? `, а ${list(nNames)} её уравновешивают` : ''}.` };
+    return { kind: 'contrast', score: 0.7, reason: `Контраст: ${aNames}` };
   }
-  return { kind: 'clash', score: 0, reason: `${cap(aNames)} спорят между собой.` };
+  return { kind: 'clash', score: 0, reason: `${cap(aNames)} спорят` };
 }

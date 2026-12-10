@@ -70,7 +70,7 @@ export function evaluate(combo: Item[], ctx: Context, holes: Slot[] = []): Outfi
 
   let reason = h.reason;
   const outer = combo.find((x) => x.slot === 'outer');
-  if (outer && ctx.weather) reason += ` Сверху ${categoryById(outer.categoryId).label.toLowerCase()}: на улице ${formatTemp(ctx.weather.temp)}.`;
+  if (outer && ctx.weather) reason = `${formatTemp(ctx.weather.temp)} — ${categoryById(outer.categoryId).label.toLowerCase()} сверху · ${reason.toLowerCase()}`;
   return { itemIds: ids, score, reason, key, holes };
 }
 

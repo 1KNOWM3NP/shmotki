@@ -74,7 +74,7 @@ function Check({ items, settings }: { items: Item[]; settings: Settings }) {
         <p className="muted no-margin">Присматриваешь вещь? Сфоткай её в магазине или сделай скриншот с сайта: скажу, с чем из шкафа она сочетается и нет ли уже похожей.</p>
       )}
       {busy && <p className="muted">Смотрю на вещь…</p>}
-      {err && <p className="error small">Не получилось разобрать фото: {err}</p>}
+      {err && <p className="error small">Не получилось разобрать фото. Попробуй другое: вещь целиком, при дневном свете.</p>}
 
       {cand && result && (
         <div className="verdict">

@@ -91,7 +91,7 @@ export function AddItems({ gender, onClose, onCheck }: { gender: Gender; onClose
                 <button className="icon-btn draft-x" aria-label="Убрать" onClick={() => remove(e)}><CloseIcon /></button>
                 {e.status === 'wait' && <p className="muted small">В очереди</p>}
                 {e.status === 'work' && <p className="muted small">{STAGE[e.stage ?? 'loading-models']}</p>}
-                {e.status === 'error' && <p className="small error">Не получилось разобрать фото: {e.error}</p>}
+                {e.status === 'error' && <p className="small error">Не получилось разобрать фото. Попробуй другое: вещь целиком, при дневном свете.</p>}
                 {e.status === 'saved' && e.draft && (
                   <>
                     <button className="draft-cat" onClick={() => patch(e.key, { fixing: !e.fixing })} aria-expanded={!!e.fixing}>
